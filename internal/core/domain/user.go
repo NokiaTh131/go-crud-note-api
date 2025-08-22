@@ -4,7 +4,7 @@ import "gorm.io/gorm"
 
 type User struct {
 	gorm.Model
-	Username string `json:"username"`
-	Email    string `json:"email"`
-	Password string `json:"password"`
+	Username string `gorm:"username"`
+	Email    string `gorm:"unique;not null"`
+	Password string `gorm:"not null"`
 }
