@@ -18,3 +18,19 @@ func NewUserGormRepository(db *gorm.DB) port.UserRepository {
 func (u *UserGormRepository) CreateUser(user *domain.User) error {
 	return u.db.Create(user).Error
 }
+
+func (u *UserGormRepository) GetUserByID(id uint) (*domain.User, error) {
+	var user domain.User
+	if err := u.db.First(&user, id).Error; err != nil {
+		return nil, err
+	}
+	return &user, nil
+}
+
+func (u *UserGormRepository) GetUserByEmail(email string) (*domain.User, error) {
+	var user domain.User
+	if err := u.db.Where("email = ?", email).First(&user).Error; err != nil {
+		return nil, err
+	}
+	return &user, nil
+}

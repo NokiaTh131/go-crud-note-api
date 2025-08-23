@@ -11,23 +11,30 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/encryptcookie"
+	"github.com/joho/godotenv"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 )
 
-const (
-	host     = "localhost"
-	port     = 5432
-	user     = "root"
-	password = "12345678"
-	dbname   = "notes"
-)
-
 func main() {
-	// Create Connection to Database
+	err := godotenv.Load()
+	if err != nil {
+		log.Fatal("Error loading .env file")
+	}
 	app := fiber.New()
-	dsn := fmt.Sprintf("host=%s port=%d user=%s "+"password=%s dbname=%s sslmode=disable", host, port, user, password, dbname)
+	app.Use(encryptcookie.New(encryptcookie.Config{
+		Key: os.Getenv("COOKIE_KEY"),
+	}))
+	dsn := fmt.Sprintf(
+		"host=%s port=%s user=%s "+"password=%s dbname=%s sslmode=disable",
+		os.Getenv("POSTGRES_HOST"),
+		os.Getenv("POSTGRES_PORT"),
+		os.Getenv("POSTGRES_USER"),
+		os.Getenv("POSTGRES_PASSWORD"),
+		os.Getenv("POSTGRES_DB"),
+	)
 	newLogger := logger.New(
 		log.New(os.Stdout, "\r\n", log.LstdFlags), // io writer
 		logger.Config{
@@ -50,9 +57,11 @@ func main() {
 	api := app.Group("/api")
 
 	v1 := api.Group("/v1")
+	v1.Post("/login", userHandler.Login)
 
 	userRoutes := v1.Group("/users")
-	userRoutes.Post("/", userHandler.CreateUser)
+	userRoutes.Post("/", userHandler.Register)
+	userRoutes.Get("/:id", userHandler.GetUserByID)
 
 	app.Listen(":3333")
 }

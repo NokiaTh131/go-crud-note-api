@@ -17,9 +17,14 @@ func (s *UserService) CreateUser(user *domain.User) error {
 	return s.repo.CreateUser(user)
 }
 
-// func (s *UserService) GetUserByID(id uint) (*domain.User, error) {
-// 	return s.repo.GetUserByID(id)
-// }
+func (s *UserService) GetUserByID(id uint) (*domain.User, error) {
+	return s.repo.GetUserByID(id)
+}
+
+func (s *UserService) GetUserByEmail(email string) (*domain.User, error) {
+	return s.repo.GetUserByEmail(email)
+}
+
 //
 // func (s *UserService) UpdateUser(user *domain.User) error {
 // 	return s.repo.UpdateUser(user)
