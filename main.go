@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"log"
+	"notes-api/internal/adapter/handler/middleware"
 	handler "notes-api/internal/adapter/handler/user"
 	"notes-api/internal/adapter/repository"
 	"notes-api/internal/core/domain"
@@ -58,10 +59,11 @@ func main() {
 
 	v1 := api.Group("/v1")
 	v1.Post("/login", userHandler.Login)
+	v1.Post("/register", userHandler.Register)
 
 	userRoutes := v1.Group("/users")
-	userRoutes.Post("/", userHandler.Register)
-	userRoutes.Get("/:id", userHandler.GetUserByID)
+	userRoutes.Use(middleware.AuthRequired)
+	userRoutes.Get("/", userHandler.GetUserByID)
 
 	app.Listen(":3333")
 }

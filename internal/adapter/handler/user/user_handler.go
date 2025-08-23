@@ -5,7 +5,6 @@ import (
 	"notes-api/internal/core/domain"
 	"notes-api/internal/core/service"
 	"os"
-	"strconv"
 	"time"
 
 	"github.com/go-playground/validator/v10"
@@ -105,19 +104,8 @@ func (u *UserHandler) Login(c *fiber.Ctx) error {
 }
 
 func (u *UserHandler) GetUserByID(c *fiber.Ctx) error {
-	id := c.Params("id")
-	if id == "" {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "id parameter is required",
-		})
-	}
-	id64, err := strconv.ParseUint(id, 10, 64)
-	if err != nil {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "invalid id",
-		})
-	}
-	user, err := u.userService.GetUserByID(uint(id64))
+	id := c.Locals("user_id").(float64)
+	user, err := u.userService.GetUserByID(uint(id))
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 			"message": "failed to get user",
