@@ -38,3 +38,7 @@ func (u *UserGormRepository) GetUserByEmail(email string) (*domain.User, error) 
 func (u *UserGormRepository) UpdateUser(user *domain.User) error {
 	return u.db.Model(&user).Updates(user).Error
 }
+
+func (u *UserGormRepository) DeleteUserByID(id uint) error {
+	return u.db.Delete(&domain.User{}, id).Error
+}

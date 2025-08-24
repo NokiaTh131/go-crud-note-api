@@ -9,14 +9,13 @@ import (
 	"notes-api/internal/core/domain"
 	"notes-api/internal/core/service"
 	"os"
-	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/encryptcookie"
+	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/joho/godotenv"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
-	"gorm.io/gorm/logger"
 )
 
 func main() {
@@ -25,6 +24,7 @@ func main() {
 		log.Fatal("Error loading .env file")
 	}
 	app := fiber.New()
+	app.Use(logger.New())
 	app.Use(encryptcookie.New(encryptcookie.Config{
 		Key: os.Getenv("COOKIE_KEY"),
 	}))
@@ -36,16 +36,8 @@ func main() {
 		os.Getenv("POSTGRES_PASSWORD"),
 		os.Getenv("POSTGRES_DB"),
 	)
-	newLogger := logger.New(
-		log.New(os.Stdout, "\r\n", log.LstdFlags), // io writer
-		logger.Config{
-			SlowThreshold: time.Second, // Slow SQL threshold
-			LogLevel:      logger.Info, // Log level
-			Colorful:      true,        // Enable color
-		},
-	)
 	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
-		Logger: newLogger,
+		// Logger: newLogger,
 	})
 	if err != nil {
 		panic("failed to connect database")
@@ -59,12 +51,14 @@ func main() {
 
 	v1 := api.Group("/v1")
 	v1.Post("/login", userHandler.Login)
+	v1.Post("/logout", userHandler.Logout)
 	v1.Post("/register", userHandler.Register)
 
 	userRoutes := v1.Group("/users")
 	userRoutes.Use(middleware.AuthRequired)
 	userRoutes.Get("/", userHandler.GetUserByID)
 	userRoutes.Patch("/", userHandler.UpdateUser)
+	userRoutes.Delete("/", userHandler.DeleteUser)
 
 	app.Listen(":3333")
 }

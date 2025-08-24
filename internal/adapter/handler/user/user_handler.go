@@ -128,6 +128,11 @@ func (u *UserHandler) UpdateUser(c *fiber.Ctx) error {
 			"message": "failed to get user",
 		})
 	}
+	if existsUser == nil {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+			"message": "user not found",
+		})
+	}
 	user := dto.UpdateUserInput{}
 	if err := c.BodyParser(&user); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
@@ -163,5 +168,42 @@ func (u *UserHandler) UpdateUser(c *fiber.Ctx) error {
 
 	return c.Status(fiber.StatusOK).JSON(fiber.Map{
 		"message": "user updated successfully",
+	})
+}
+
+func (u *UserHandler) DeleteUser(c *fiber.Ctx) error {
+	id := c.Locals("user_id").(float64)
+	user, err := u.userService.GetUserByID(uint(id))
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": "failed to get user",
+		})
+	}
+	if user == nil {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+			"message": "user not found",
+		})
+	}
+
+	if err := u.userService.DeleteUser(user.ID); err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": "failed to delete user",
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"message": "user deleted successfully",
+	})
+}
+
+func (u *UserHandler) Logout(c *fiber.Ctx) error {
+	c.Cookie(&fiber.Cookie{
+		Name:     "jwt",
+		Value:    "",
+		Expires:  time.Now().Add(-48 * time.Hour),
+		HTTPOnly: true,
+	})
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"message": "logout successful",
 	})
 }

@@ -29,7 +29,6 @@ func (s *UserService) UpdateUser(user *domain.User) error {
 	return s.repo.UpdateUser(user)
 }
 
-//
-// func (s *UserService) DeleteUser(id uint) error {
-// 	return s.repo.DeleteUser(id)
-// }
+func (s *UserService) DeleteUser(id uint) error {
+	return s.repo.DeleteUserByID(id)
+}

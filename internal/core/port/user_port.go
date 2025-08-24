@@ -7,5 +7,5 @@ type UserRepository interface {
 	GetUserByID(id uint) (*domain.User, error)
 	GetUserByEmail(email string) (*domain.User, error)
 	UpdateUser(user *domain.User) error
-	// DeleteUser(id uint) error
+	DeleteUserByID(id uint) error
 }
