@@ -64,6 +64,7 @@ func main() {
 	userRoutes := v1.Group("/users")
 	userRoutes.Use(middleware.AuthRequired)
 	userRoutes.Get("/", userHandler.GetUserByID)
+	userRoutes.Patch("/", userHandler.UpdateUser)
 
 	app.Listen(":3333")
 }

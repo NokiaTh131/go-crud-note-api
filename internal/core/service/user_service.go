@@ -25,10 +25,10 @@ func (s *UserService) GetUserByEmail(email string) (*domain.User, error) {
 	return s.repo.GetUserByEmail(email)
 }
 
-//
-// func (s *UserService) UpdateUser(user *domain.User) error {
-// 	return s.repo.UpdateUser(user)
-// }
+func (s *UserService) UpdateUser(user *domain.User) error {
+	return s.repo.UpdateUser(user)
+}
+
 //
 // func (s *UserService) DeleteUser(id uint) error {
 // 	return s.repo.DeleteUser(id)

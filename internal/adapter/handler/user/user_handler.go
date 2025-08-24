@@ -119,3 +119,49 @@ func (u *UserHandler) GetUserByID(c *fiber.Ctx) error {
 
 	return c.Status(fiber.StatusOK).JSON(userResponse)
 }
+
+func (u *UserHandler) UpdateUser(c *fiber.Ctx) error {
+	id := c.Locals("user_id").(float64)
+	existsUser, err := u.userService.GetUserByID(uint(id))
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": "failed to get user",
+		})
+	}
+	user := dto.UpdateUserInput{}
+	if err := c.BodyParser(&user); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": "invalid request body",
+		})
+	}
+	if err := validate.Struct(&user); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+	if user.Password != "" {
+		hashPassword, err := bcrypt.GenerateFromPassword([]byte(user.Password), bcrypt.DefaultCost)
+		existsUser.Password = string(hashPassword)
+		if err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+				"message": "failed to hash password",
+			})
+		}
+	}
+	if user.Username != "" {
+		existsUser.Username = user.Username
+	}
+	if user.Email != "" {
+		existsUser.Email = user.Email
+	}
+
+	if err := u.userService.UpdateUser(existsUser); err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": "failed to update user",
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"message": "user updated successfully",
+	})
+}
