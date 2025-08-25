@@ -69,3 +69,25 @@ func (n *NoteHandler) DeleteNote(c *fiber.Ctx) error {
 		"message": "note deleted successfully",
 	})
 }
+
+func (n *NoteHandler) GetNotesByUserID(c *fiber.Ctx) error {
+	userID := c.Locals("user_id").(float64)
+	notes, err := n.noteService.GetNotesByUserID(uint(userID))
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": "failed to delete note",
+		})
+	}
+	notesResponses := make([]dto.GetNotesResponse, 0, len(notes))
+	for _, note := range notes {
+		notesResponses = append(notesResponses, dto.GetNotesResponse{
+			ID:        note.ID,
+			Title:     note.Title,
+			Content:   note.Content,
+			CreatedAt: note.CreatedAt,
+			UpdatedAt: note.UpdatedAt,
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(notesResponses)
+}

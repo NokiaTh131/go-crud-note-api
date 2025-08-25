@@ -67,6 +67,7 @@ func main() {
 	noteRoutes := v1.Group("/notes")
 	noteRoutes.Use(middleware.AuthRequired)
 	noteRoutes.Post("/", noteHandler.CreateNote)
+	noteRoutes.Get("/", noteHandler.GetNotesByUserID)
 	noteRoutes.Delete("/:id", noteHandler.DeleteNote)
 
 	app.Listen(":3333")

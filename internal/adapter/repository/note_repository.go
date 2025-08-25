@@ -19,6 +19,14 @@ func (r *NoteGormRepository) CreateNote(note *domain.Note) error {
 	return r.db.Create(note).Error
 }
 
+func (r *NoteGormRepository) GetNotesByUserID(userID uint) ([]domain.Note, error) {
+	var notes []domain.Note
+	if err := r.db.Where("user_id = ?", userID).Find(&notes).Error; err != nil {
+		return nil, err
+	}
+	return notes, nil
+}
+
 func (r *NoteGormRepository) DeleteNoteByID(id uint, userID uint) error {
 	res := r.db.Where("user_id = ?", userID).Unscoped().Delete(&domain.Note{}, id)
 	if res.Error != nil {

@@ -20,11 +20,10 @@ func (s *NoteService) CreateNote(note *domain.Note) error {
 //	func (s *NoteService) GetNoteByID(id uint) (*domain.Note, error) {
 //		return s.repo.GetNoteByID(id)
 //	}
-//
-//	func (s *NoteService) GetNotesByUserID(id uint) ([]domain.Note, error) {
-//		return s.repo.GetNotesByUserID(id)
-//	}
-//
+func (s *NoteService) GetNotesByUserID(userID uint) ([]domain.Note, error) {
+	return s.repo.GetNotesByUserID(userID)
+}
+
 //	func (s *NoteService) UpdateNote(note *domain.Note) error {
 //		return s.repo.UpdateNote(note)
 //	}
