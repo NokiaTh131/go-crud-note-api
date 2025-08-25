@@ -4,7 +4,8 @@ import (
 	"fmt"
 	"log"
 	"notes-api/internal/adapter/handler/middleware"
-	handler "notes-api/internal/adapter/handler/user"
+	note_handler "notes-api/internal/adapter/handler/note"
+	user_handler "notes-api/internal/adapter/handler/user"
 	"notes-api/internal/adapter/repository"
 	"notes-api/internal/core/domain"
 	"notes-api/internal/core/service"
@@ -42,11 +43,14 @@ func main() {
 	if err != nil {
 		panic("failed to connect database")
 	}
-	db.AutoMigrate(&domain.User{})
+	db.AutoMigrate(&domain.User{}, &domain.Note{})
 	userRepo := repository.NewUserGormRepository(db)
 	userService := service.NewUserService(userRepo)
-	userHandler := handler.NewUserHandler(userService)
+	userHandler := user_handler.NewUserHandler(userService)
 
+	noteRepo := repository.NewNoteGormRepository(db)
+	noteService := service.NewNoteService(noteRepo)
+	noteHandler := note_handler.NewNoteHandler(noteService)
 	api := app.Group("/api")
 
 	v1 := api.Group("/v1")
@@ -59,6 +63,11 @@ func main() {
 	userRoutes.Get("/", userHandler.GetUserByID)
 	userRoutes.Patch("/", userHandler.UpdateUser)
 	userRoutes.Delete("/", userHandler.DeleteUser)
+
+	noteRoutes := v1.Group("/notes")
+	noteRoutes.Use(middleware.AuthRequired)
+	noteRoutes.Post("/", noteHandler.CreateNote)
+	noteRoutes.Delete("/:id", noteHandler.DeleteNote)
 
 	app.Listen(":3333")
 }

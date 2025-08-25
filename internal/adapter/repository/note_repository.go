@@ -1,0 +1,31 @@
+package repository
+
+import (
+	"notes-api/internal/core/domain"
+	"notes-api/internal/core/port"
+
+	"gorm.io/gorm"
+)
+
+type NoteGormRepository struct {
+	db *gorm.DB
+}
+
+func NewNoteGormRepository(db *gorm.DB) port.NoteRepository {
+	return &NoteGormRepository{db: db}
+}
+
+func (r *NoteGormRepository) CreateNote(note *domain.Note) error {
+	return r.db.Create(note).Error
+}
+
+func (r *NoteGormRepository) DeleteNoteByID(id uint, userID uint) error {
+	res := r.db.Where("user_id = ?", userID).Unscoped().Delete(&domain.Note{}, id)
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return gorm.ErrRecordNotFound
+	}
+	return nil
+}

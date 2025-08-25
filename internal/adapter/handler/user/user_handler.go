@@ -1,4 +1,4 @@
-package handler
+package user_handler
 
 import (
 	"notes-api/internal/adapter/handler/user/dto"
