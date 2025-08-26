@@ -133,7 +133,7 @@ func (u *UserHandler) UpdateUser(c *fiber.Ctx) error {
 			"message": "user not found",
 		})
 	}
-	user := dto.UpdateUserInput{}
+	var user dto.UpdateUserInput
 	if err := c.BodyParser(&user); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"message": "invalid request body",
@@ -146,19 +146,15 @@ func (u *UserHandler) UpdateUser(c *fiber.Ctx) error {
 	}
 	if user.Password != "" {
 		hashPassword, err := bcrypt.GenerateFromPassword([]byte(user.Password), bcrypt.DefaultCost)
-		existsUser.Password = string(hashPassword)
 		if err != nil {
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
 				"message": "failed to hash password",
 			})
 		}
+		existsUser.Password = string(hashPassword)
 	}
-	if user.Username != "" {
-		existsUser.Username = user.Username
-	}
-	if user.Email != "" {
-		existsUser.Email = user.Email
-	}
+	existsUser.Username = user.Username
+	existsUser.Email = user.Email
 
 	if err := u.userService.UpdateUser(existsUser); err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{

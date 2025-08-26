@@ -27,6 +27,14 @@ func (r *NoteGormRepository) GetNotesByUserID(userID uint) ([]domain.Note, error
 	return notes, nil
 }
 
+func (r *NoteGormRepository) GetNoteByID(id uint, userID uint) (*domain.Note, error) {
+	var note domain.Note
+	if err := r.db.Where("user_id = ?", userID).First(&note, id).Error; err != nil {
+		return nil, err
+	}
+	return &note, nil
+}
+
 func (r *NoteGormRepository) DeleteNoteByID(id uint, userID uint) error {
 	res := r.db.Where("user_id = ?", userID).Unscoped().Delete(&domain.Note{}, id)
 	if res.Error != nil {
@@ -36,4 +44,8 @@ func (r *NoteGormRepository) DeleteNoteByID(id uint, userID uint) error {
 		return gorm.ErrRecordNotFound
 	}
 	return nil
+}
+
+func (r *NoteGormRepository) UpdateNote(note *domain.Note, userID uint) error {
+	return r.db.Model(&note).Where("user_id = ?", userID).Updates(note).Error
 }

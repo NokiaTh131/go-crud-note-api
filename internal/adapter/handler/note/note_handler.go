@@ -91,3 +91,68 @@ func (n *NoteHandler) GetNotesByUserID(c *fiber.Ctx) error {
 
 	return c.Status(fiber.StatusOK).JSON(notesResponses)
 }
+
+func (n *NoteHandler) GetNote(c *fiber.Ctx) error {
+	userID := c.Locals("user_id").(float64)
+	id := c.Params("id")
+	id_string, err := strconv.ParseUint(id, 10, 64)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": "invalid request body",
+		})
+	}
+	note, err := n.noteService.GetNoteByID(uint(id_string), uint(userID))
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": "failed to get note",
+		})
+	}
+	noteResponse := dto.GetNotesResponse{
+		ID:        note.ID,
+		Title:     note.Title,
+		Content:   note.Content,
+		CreatedAt: note.CreatedAt,
+		UpdatedAt: note.UpdatedAt,
+	}
+
+	return c.Status(fiber.StatusOK).JSON(noteResponse)
+}
+
+func (n *NoteHandler) UpdateNote(c *fiber.Ctx) error {
+	id := c.Params("id")
+	id_string, err := strconv.ParseUint(id, 10, 64)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": "invalid request body",
+		})
+	}
+	userID := c.Locals("user_id").(float64)
+	existNote, err := n.noteService.GetNoteByID(uint(id_string), uint(userID))
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": "failed to get note",
+		})
+	}
+	var req dto.UpdateNoteInput
+	if err := c.BodyParser(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"message": "invalid request body",
+		})
+	}
+	if err := validate.Struct(&req); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
+			"error": err.Error(),
+		})
+	}
+	existNote.Title = req.Title
+	existNote.Content = req.Content
+	if err := n.noteService.UpdateNote(existNote, uint(userID)); err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"message": "failed to update note",
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{
+		"message": "note updated successfully",
+	})
+}

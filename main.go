@@ -69,6 +69,8 @@ func main() {
 	noteRoutes.Post("/", noteHandler.CreateNote)
 	noteRoutes.Get("/", noteHandler.GetNotesByUserID)
 	noteRoutes.Delete("/:id", noteHandler.DeleteNote)
+	noteRoutes.Get("/:id", noteHandler.GetNote)
+	noteRoutes.Patch("/:id", noteHandler.UpdateNote)
 
 	app.Listen(":3333")
 }
